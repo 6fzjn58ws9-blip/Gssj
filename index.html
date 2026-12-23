@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Silver Audio FX Pro</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --silver: #cbd5e1;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(160deg, #0b1120 0%, #0f172a 60%, #1e293b 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    header {
+      text-align: center;
+      padding: 12px 10px 4px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      letter-spacing: 0.4px;
+      background: linear-gradient(90deg, #e2e8f0, #38bdf8, #cbd5e1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    header p {
+      margin: 6px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .card {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+      color: var(--silver);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .status-badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--muted);
+    }
+    .status-badge.live {
+      background: rgba(34, 197, 94, 0.18);
+      color: var(--success);
+    }
+    .mic-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #06121f;
+      background: linear-gradient(90deg, #38bdf8, #7dd3fc);
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+    .mic-btn:active {
+      transform: scale(0.99);
+    }
+    .mic-btn.active {
+      background: linear-gradient(90deg, #ef4444, #f87171);
+      color: #fff;
+    }
+    .meter {
+      margin-top: 12px;
+      height: 10px;
+      background: #0b1120;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--success), var(--accent), var(--danger));
+      transition: width 0.06s linear;
+    }
+    .control {
+      margin-bottom: 14px;
+    }
+    .control:last-child {
+      margin-bottom: 0;
+    }
+    .control label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+    .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 10px;
+    }
+    .error-msg {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: #fca5a5;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Silver Audio FX Pro</h1>
+      <p>معالج مؤثرات صوتية مباشر عبر المتصفح</p>
+    </header>
+
+    <section class="card">
+      <div class="card-title">
+        <span>التحكم بالمايكروفون</span>
+        <span id="statusBadge" class="status-badge">متوقف</span>
+      </div>
+      <button id="micBtn" class="mic-btn" type="button">تشغيل المايكروفون</button>
+      <div class="meter">
+        <div id="meterFill" class="meter-fill"></div>
+      </div>
+      <div class="toggle-row">
+        <label for="monitorToggle">سماع الصوت الحي (يفضل سماعة رأس)</label>
+        <input id="monitorToggle" type="checkbox" />
+      </div>
+      <div id="errorMsg" class="error-msg"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">المؤثرات الصوتية</div>
+
+      <div class="control">
+        <label for="gainRange"><span>مستوى الصوت (Gain)</span><span id="gainVal">1.0x</span></label>
+        <input id="gainRange" type="range" min="0" max="3" step="0.1" value="1" />
+      </div>
+
+      <div class="control">
+        <label for="filterRange"><span>تردد الفلتر (Low-Pass)</span><span id="filterVal">2400 Hz</span></label>
+        <input id="filterRange" type="range" min="250" max="8000" step="50" value="2400" />
+      </div>
+
+      <div class="control">
+        <label for="delayRange"><span>الصدى (Echo Mix)</span><span id="delayVal">25%</span></label>
+        <input id="delayRange" type="range" min="0" max="0.8" step="0.05" value="0.25" />
+      </div>
+
+      <p class="hint">
+        ملاحظة: لتفادي الصفير المزعج على الجوال، اترك «سماع الصوت الحي» مطفأً إلا إذا كنت تستخدم سماعة أذن.
+      </p>
+    </section>
+  </div>
+
+  <script>
+    const micBtn = document.getElementById("micBtn");
+    const statusBadge = document.getElementById("statusBadge");
+    const meterFill = document.getElementById("meterFill");
+    const errorMsg = document.getElementById("errorMsg");
+    const monitorToggle = document.getElementById("monitorToggle");
+
+    const gainRange = document.getElementById("gainRange");
+    const filterRange = document.getElementById("filterRange");
+    const delayRange = document.getElementById("delayRange");
+
+    const gainVal = document.getElementById("gainVal");
+    const filterVal = document.getElementById("filterVal");
+    const delayVal = document.getElementById("delayVal");
+
+    let audioCtx = null;
+    let stream = null;
+    let source = null;
+    let analyser = null;
+    let gainNode = null;
+    let filterNode = null;
+    let delayNode = null;
+    let feedbackNode = null;
+    let wetGainNode = null;
+    let monitorGainNode = null;
+    let rafId = null;
+    let isRunning = false;
+
+    function updateLabels() {
+      gainVal.textContent = `${Number(gainRange.value).toFixed(1)}x`;
+      filterVal.textContent = `${filterRange.value} Hz`;
+      delayVal.textContent = `${Math.round(Number(delayRange.value) * 100)}%`;
+    }
+
+    function applyParams() {
+      updateLabels();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      gainNode.gain.setTargetAtTime(Number(gainRange.value), now, 0.02);
+      filterNode.frequency.setTargetAtTime(Number(filterRange.value), now, 0.02);
+      wetGainNode.gain.setTargetAtTime(Number(delayRange.value), now, 0.02);
+      monitorGainNode.gain.setTargetAtTime(monitorToggle.checked ? 0.8 : 0, now, 0.02);
+    }
+
+    function drawMeter() {
+      if (!analyser || !isRunning) return;
+      const data = new Uint8Array(analyser.fftSize);
+      analyser.getByteTimeDomainData(data);
+      let sum = 0;
+      for (let i = 0; i < data.length; i++) {
+        const v = (data[i] - 128) / 128;
+        sum += v * v;
+      }
+      const rms = Math.sqrt(sum / data.length);
+      const pct = Math.min(100, Math.round(rms * 280));
+      meterFill.style.width = `${pct}%`;
+      rafId = requestAnimationFrame(drawMeter);
+    }
+
+    async function startMic() {
+      errorMsg.textContent = "";
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error("المتصفح لا يدعم الوصول للمايكروفون أو الرابط ليس HTTPS.");
+        }
+
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: false
+          },
+          video: false
+        });
+
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") {
+          await audioCtx.resume();
+        }
+
+        source = audioCtx.createMediaStreamSource(stream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 1024;
+
+        gainNode = audioCtx.createGain();
+        filterNode = audioCtx.createBiquadFilter();
+        filterNode.type = "lowpass";
+
+        delayNode = audioCtx.createDelay(2.0);
+        delayNode.delayTime.value = 0.28;
+
+        feedbackNode = audioCtx.createGain();
+        feedbackNode.gain.value = 0.35;
+
+        wetGainNode = audioCtx.createGain();
+        monitorGainNode = audioCtx.createGain();
+
+        // مسار القياس
+        source.connect(analyser);
+
+        // المسار الرئيسي
+        source.connect(gainNode);
+        gainNode.connect(filterNode);
+
+        // مسار الصدى
+        filterNode.connect(delayNode);
+        delayNode.connect(feedbackNode);
+        feedbackNode.connect(delayNode);
+        delayNode.connect(wetGainNode);
+
+        // المخرج النهائي
+        filterNode.connect(monitorGainNode);
+        wetGainNode.connect(monitorGainNode);
+        monitorGainNode.connect(audioCtx.destination);
+
+        applyParams();
+
+        isRunning = true;
+        micBtn.textContent = "إيقاف المايكروفون";
+        micBtn.classList.add("active");
+        statusBadge.textContent = "مباشر";
+        statusBadge.classList.add("live");
+        drawMeter();
+      } catch (err) {
+        errorMsg.textContent = `تعذر تشغيل المايكروفون: ${err.message || err}`;
+        stopMic();
+      }
+    }
+
+    function stopMic() {
+      isRunning = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+
+      if (stream) {
+        stream.getTracks().forEach((t) => t.stop());
+        stream = null;
+      }
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+
+      meterFill.style.width = "0%";
+      micBtn.textContent = "تشغيل المايكروفون";
+      micBtn.classList.remove("active");
+      statusBadge.textContent = "متوقف";
+      statusBadge.classList.remove("live");
+    }
+
+    micBtn.addEventListener("click", () => {
+      if (isRunning) stopMic();
+      else startMic();
+    });
+
+    [gainRange, filterRange, delayRange, monitorToggle].forEach((el) => {
+      el.addEventListener("input", applyParams);
+      el.addEventListener("change", applyParams);
+    });
+// تأخير أطول قليلاً + تكرار أوضح
+delayNode.delayTime.value = 0.24;
+feedbackGain.gain.value = 0.48;
+
+echoFilter.type = "bandpass";
+echoFilter.frequency.value = 1850;
+echoFilter.Q.value = 0.7;
+
+// نبضة أطول للكهف/القاعة
+convolver.buffer = createReverbImpulse(audioCtx, 4.2, 1.65);
+
+    function connectToFX(node) {
+      if (window._fxInput) node.connect(window._fxInput);    }    
+// ضغط خفيف يمسك الذيل بدون ما ينفجر على البلوتوث
+compressor.threshold.value = -22;
+compressor.ratio.value = 6;
+    updateLabels();
+  </script>
+</body>
+</html>
